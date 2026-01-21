@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life After Secondary School - Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            width: 90%;
+            max-width: 1200px;
+            height: 100vh;
+            background: white;
+            border-radius: 12px;
+            padding: 60px 80px;
+            box-shadow: 0 10px 60px rgba(0,0,0,0.5);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Title Slide */
+        .slide.title-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .slide.title-slide h1 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .slide.title-slide h2 {
+            font-size: 36px;
+            margin-bottom: 40px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .slide.title-slide .subtitle {
+            font-size: 20px;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        /* Content Slides */
+        .slide h1 {
+            font-size: 42px;
+            color: #667eea;
+            margin-bottom: 40px;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            font-size: 28px;
+            color: #764ba2;
+            margin-bottom: 20px;
+            margin-top: 30px;
+        }
+
+        .slide h3 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .slide p, .slide li {
+            font-size: 20px;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .slide ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .slide ul li {
+            padding-left: 35px;
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .slide ul li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        /* Slide 13: make content fit without overflow */
+        .slide.key{
+            justify-content: flex-start;     /* don't center; start at top */
+            gap: 14px;                        /* consistent spacing between boxes */
+        }
+
+        /* Reduce box spacing on slide 13 only */
+        .slide.key .stat-box{
+            margin: 0;                        /* remove large margins */
+            padding: 14px 18px;               /* slightly tighter */
+        }
+
+        /* Remove extra paragraph margins and make text responsive */
+        .slide.key .stat-box p{
+            margin: 0;                        /* remove 15px top/bottom */
+            line-height: 1.25;
+            font-size: clamp(16px, 2.0vh, 22px); /* auto scales so it fits */
+        }
+
+
+        .highlight {
+            background: #fef3c7;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .stat-box {
+            background: #f7fafc;
+            border-left: 5px solid #667eea;
+            padding: 20px 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .stat-box strong {
+            color: #764ba2;
+            font-size: 24px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .box {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .emphasis {
+            color: #764ba2;
+            font-weight: 700;
+            font-size: 110%;
+        }
+
+        .schedule-grid {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .schedule-item {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            background: #f7fafc;
+            padding: 12px 15px;
+            border-radius: 6px;
+        }
+
+        .schedule-time {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .closing-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .closing-slide h1 {
+            color: white;
+            border: none;
+            font-size: 48px;
+        }
+
+        .closing-slide p {
+            color: white;
+            font-size: 24px;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Slide 1: Title -->
+        <div class="slide title-slide active">
+            <h1>Life After Secondary School</h1>
+            <h2>Paths, Choices, and Pitfalls</h2>
+            <div class="subtitle">A Local Training Seminar for SS3/SS2 Students</div>
+        </div>
+
+        <!-- Slide 2: The Problem -->
+        <div class="slide">
+            <h1>The Problem</h1>
+            <div class="stat-box">
+                <strong>Scenario:</strong> You finish secondary school. What next?
+            </div>
+            <ul>
+                <li><span class="highlight">Limited awareness</span> - Only know "doctor-engineer-lawyer" pathway</li>
+                <li><span class="highlight">JAMB realities</span> - Only a fraction gain admission; 2-3 years writing JAMB without developing skills</li>
+                <li><span class="highlight">Economic disconnect</span> - "Prestigious" courses → unemployment; Vocational skills → prosperity</li>
+                <li><span class="highlight">Family pressure</span> - Forced into unsuitable paths leading to wasted years</li>
+                <li><span class="highlight">Wasted transition period</span> - Months spent idle instead of learning marketable skills</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: Why This Matters -->
+        <div class="slide">
+            <h1>Why This Matters</h1>
+            <div class="two-column">
+                <div class="box">
+                    <h3>The Reality</h3>
+                    <p>Many students spend <strong>years</strong> waiting for JAMB admission without a backup plan</p>
+                    <p>Graduates with "prestigious" degrees can't find jobs</p>
+                    <p>Skills matter MORE than certificates in today's Nigeria</p>
+                </div>
+                <div class="box">
+                    <h3>The Opportunity</h3>
+                    <p>Skilled artisans earn ₦80k-150k/month</p>
+                    <p>Tech professionals work remotely for international pay</p>
+                    <p>Entrepreneurs build successful businesses without degrees</p>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 30px; font-size: 24px;" class="emphasis">
+                There are MULTIPLE paths to success
+            </p>
+        </div>
+
+        <!-- Slide 4: Our Solution -->
+        <div class="slide">
+            <h1>Our Solution: The Seminar</h1>
+            <h2>Purpose</h2>
+            <p>Provide <span class="emphasis">comprehensive, realistic information</span> about ALL post-secondary pathways and equip students with confidence and tools for informed decisions.</p>
+            
+            <h2>Target Audience</h2>
+            <p>80-100 SS3/SS2 students + parents/guardians</p>
+            
+            <h2>Format</h2>
+            <ul>
+                <li><strong>Duration:</strong> 5 hours (9am - 2pm)</li>
+                <li><strong>Style:</strong> 60% interactive activities, 40% presentations</li>
+                <li><strong>Budget:</strong> ₦150,000 - ₦300,000</li>
+            </ul>
+        </div>
+
+        <!-- Slide 5: Core Objectives -->
+        <div class="slide">
+            <h1>What Students Will Learn</h1>
+            <h3>A. Expand Awareness of Options</h3>
+            <p>University • Polytechnic • Vocational Training • Tech Skills • Apprenticeships • Entrepreneurship • Creative Industries • Strategic Gap Year</p>
+            
+            <h3>B. Decision-Making Frameworks</h3>
+            <p>Evaluate paths based on: Personal interests • Financial realities • Job market demand • Timeline to independence • Entrepreneurial potential</p>
+            
+            <h3>C. Build Confidence</h3>
+            <p>Identify strengths • Address fears • Understand choices aren't permanent • Navigate family expectations</p>
+        </div>
+
+        <!-- Slide 6: Seminar Schedule -->
+        <div class="slide">
+            <h1>5-Hour Schedule</h1>
+            <div class="schedule-grid">
+                <div class="schedule-item">
+                    <span class="schedule-time">9:00-9:15am</span>
+                    <span>Welcome & Ice Breaker</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">9:15-9:30am</span>
+                    <span>Reality Check: Stats & Facts</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">9:30-11:00am</span>
+                    <span><strong>SPEAKER PANEL</strong> - Real stories from 3-4 young professionals</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">11:00-11:15am</span>
+                    <span>Break & Networking</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">11:15-12:00pm</span>
+                    <span>Small Group Discussions by Interest</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">12:00-12:30pm</span>
+                    <span>Individual Action Planning</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">12:30-1:00pm</span>
+                    <span>Parent/Guardian Session (Parallel)</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">1:00-2:00pm</span>
+                    <span>Closing & Light Lunch</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Main Event - Speaker Panel -->
+        <div class="slide">
+            <h1>The Main Event: Speaker Panel</h1>
+            <h2>3-4 Young Professionals (ages 22-30)</h2>
+            <div class="two-column">
+                <div>
+                    <h3>What They'll Share:</h3>
+                    <ul>
+                        <li>Their actual journey after secondary school</li>
+                        <li>Real challenges faced</li>
+                        <li>What they earn NOW (real numbers)</li>
+                        <li>Advice they wish they'd received</li>
+                        <li>What they'd do differently</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Diverse Paths:</h3>
+                    <ul>
+                        <li>University graduate</li>
+                        <li>Vocational entrepreneur</li>
+                        <li>Tech professional</li>
+                        <li>Non-linear path success story</li>
+                    </ul>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 25px; font-size: 22px;" class="emphasis">
+                Students see "people like me" succeeding on different paths
+            </p>
+        </div>
+
+        <!-- Slide 8: Interactive Activities -->
+        <div class="slide">
+            <h1>Interactive Activities</h1>
+            <h3>1. Small Group Discussions</h3>
+            <p>Students join interest-based groups (University, Vocational, Tech, Entrepreneurship, Undecided) to discuss concerns, appeal, first steps, and obstacles</p>
+            
+            <h3>2. Personal Action Planning</h3>
+            <p>Students complete worksheets: Self-assessment • Decision framework • ONE concrete action for next 30 days</p>
+            
+            <h3>3. Parent Session</h3>
+            <p>Address concerns about non-traditional paths; Discuss current job market realities; How to support realistic choices</p>
+            
+            <div class="stat-box" style="margin-top: 25px;">
+                <strong>Why Interactive?</strong> Peer discussion normalizes concerns. Written commitments increase action likelihood.
+            </div>
+        </div>
+
+        <!-- Slide 9: Resources Students Get -->
+        <div class="slide">
+            <h1>What Students Take Home</h1>
+            <h3>A. Comprehensive Resource Directory</h3>
+            <ul>
+                <li>JAMB prep centers (names, locations, costs)</li>
+                <li>Vocational schools by trade (contacts, fees)</li>
+                <li>Tech bootcamps & free online platforms</li>
+                <li>Entrepreneurship resources (business registration, microfinance)</li>
+                <li>Scholarship information & deadlines</li>
+            </ul>
+            
+            <h3>B. Practical Worksheets</h3>
+            <p>Self-assessment • Financial planning • Goal-setting • "Talking to Parents" guide</p>
+            
+            <h3>C. Success Stories</h3>
+            <p>3-5 profiles of young Nigerians on different paths</p>
+        </div>
+
+        <!-- Slide 10: Expected Outcomes -->
+        <div class="slide">
+            <h1>Expected Outcomes</h1>
+            <h3>Immediate (During Seminar)</h3>
+            <ul>
+                <li>80% of students name 3+ post-secondary options beyond university</li>
+                <li>90% complete personal action plan with specific first step</li>
+                <li>100% receive comprehensive resource directory</li>
+            </ul>
+            
+            <h3>Short-Term (1-3 months)</h3>
+            <ul>
+                <li>60% take concrete action toward exploring chosen path</li>
+                <li>Increased confidence discussing plans with family</li>
+                <li>Connected to local resources & opportunities</li>
+            </ul>
+            
+            <h3>Long-Term (1-3 years)</h3>
+            <ul>
+                <li>Students on pathways aligned with their interests</li>
+                <li>Reduced dropout from unsuitable courses</li>
+                <li>Increased youth economic participation</li>
+            </ul>
+        </div>
+
+        <!-- Slide 11: Budget -->
+        <div class="slide">
+            <h1>Budget Breakdown</h1>
+            <div class="two-column">
+                <div class="box">
+                    <h3>Minimum: ₦150,000</h3>
+                    <p><strong>Venue:</strong> ₦0 (school partnership)</p>
+                    <p><strong>Refreshments:</strong> ₦40,000</p>
+                    <p><strong>Printing:</strong> ₦45,000</p>
+                    <p><strong>Speakers:</strong> ₦40,000</p>
+                    <p><strong>Materials:</strong> ₦15,000</p>
+                    <p><strong>Miscellaneous:</strong> ₦10,000</p>
+                </div>
+                <div class="box">
+                    <h3>Optimal: ₦300,000</h3>
+                    <p><strong>Venue:</strong> ₦30,000</p>
+                    <p><strong>Refreshments + Lunch:</strong> ₦100,000</p>
+                    <p><strong>Quality Printing:</strong> ₦70,000</p>
+                    <p><strong>Speakers:</strong> ₦60,000</p>
+                    <p><strong>Materials + Banner:</strong> ₦20,000</p>
+                    <p><strong>Transport + Equipment:</strong> ₦25,000</p>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 20px; font-size: 20px;">
+                <strong>Cost-Saving:</strong> School facilities • Digital handouts • Volunteer speakers • Student volunteers • Borrowed equipment
+            </p>
+        </div>
+
+        <!-- Slide 12: Why This Will Succeed -->
+        <div class="slide">
+            <h1>Why This Will Succeed</h1>
+            <ul>
+                <li><strong>Real, urgent need</strong> - Fills critical gap school curricula don't address</li>
+                <li><strong>Culturally specific</strong> - Addresses Nigerian realities: JAMB, vocational stigma, family pressure</li>
+                <li><strong>Practical, not just inspirational</strong> - Students leave with phone numbers, costs, action templates</li>
+                <li><strong>Peer learning</strong> - Young, relatable speakers students can connect with</li>
+                <li><strong>Interactive format</strong> - 60% activities; students are active participants</li>
+                <li><strong>Includes parents</strong> - Reduces biggest barrier: family opposition</li>
+                <li><strong>Honest approach</strong> - Realistic pros/cons for informed choices</li>
+                <li><strong>Scalable model</strong> - Can replicate across schools with minimal adaptation</li>
+            </ul>
+        </div>
+
+        <!-- Slide 13: Key Messages -->
+        <div class="slide key" >
+            <h1>Key Messages</h1>
+            <div class="stat-box">
+                <p style="font-size: 24px; margin: 15px 0;"><strong>1.</strong> Multiple definitions of success exist</p>
+            </div>
+            <div class="stat-box">
+                <p style="font-size: 24px; margin: 15px 0;"><strong>2.</strong> Nigerian economic reality: Some "prestigious" courses → unemployment; Some vocational skills → prosperity</p>
+            </div>
+            <div class="stat-box">
+                <p style="font-size: 24px; margin: 15px 0;"><strong>3.</strong> Avoid pitfalls: Choosing prestige over passion, waiting years without learning skills</p>
+            </div>
+            <div class="stat-box">
+                <p style="font-size: 24px; margin: 15px 0;"><strong>4.</strong> Skills over certificates: What you can DO matters more than titles</p>
+            </div>
+            <div class="stat-box">
+                <p style="font-size: 24px; margin: 15px 0;"><strong>5.</strong> Diversification works: Degree + skills + side hustle = financial security</p>
+            </div>
+        </div>
+
+        <!-- Slide 14: Closing -->
+        <div class="slide closing-slide">
+            <h1>This Isn't Just a Seminar</h1>
+            <p style="font-size: 32px; font-style: italic; margin: 40px 0;">
+                "We're opening doors that many students<br>don't even know exist."
+            </p>
+            <p style="font-size: 24px;">
+                Let's empower the next generation to make<br>informed, confident decisions about their future.
+            </p>
+            <div style="margin-top: 50px; font-size: 20px; opacity: 0.9;">
+                Questions?
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="current">1</span> / <span id="total">14</span>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="prevSlide()">← Previous</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total').textContent = totalSlides;
+        
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            
+            document.getElementById('current').textContent = currentSlide + 1;
+            
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+        
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+        
+        function prevSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+        
+        document.getElementById('prevBtn').disabled = true;
+    </script>
+</body>
+</html>
